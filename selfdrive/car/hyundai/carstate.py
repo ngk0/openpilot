@@ -80,7 +80,7 @@ class CarState(CarStateBase):
     self.lkas_pressed = False
     self.lkas_previously_enabled = False
     self.lkas_release_pending = False
-    self.main_cruise_on = False
+    self.main_cruise_on = True
     self.main_pressed = False
     self.rx_checks_invalid = False
     self.rx_checks_invalid_prev = False
@@ -347,7 +347,7 @@ class CarState(CarStateBase):
 
   def update_main_cruise(self, main_samples):
     if not self.car_safety_mode_set or (self.rx_checks_invalid and not self.rx_checks_invalid_prev):
-      self.main_cruise_on = False
+      self.main_cruise_on = not self.car_safety_mode_set
     self.rx_checks_invalid_prev = self.rx_checks_invalid
 
     for main_pressed in main_samples:
@@ -355,7 +355,7 @@ class CarState(CarStateBase):
         self.main_cruise_on = not self.main_cruise_on
       self.main_pressed = main_pressed
 
-    return self.main_cruise_on
+    return self.main_cruise_on and self.car_safety_mode_set
 
   def get_can_parser(self, CP, FPCP):
     if CP.carFingerprint in CANFD_CAR:
